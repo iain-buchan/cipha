@@ -19,6 +19,9 @@ data/sharing/
 *.RData
 *.rds
 
+# Open data fetched by the scripts on first run (sources in the folder README)
+DigitalPovertyMetrics/data/
+
 # Editors and OS
 .DS_Store
 Thumbs.db

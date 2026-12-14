@@ -1,0 +1,12 @@
+"sha_code","sha","lsoas","effective_groups","shannon","gini_simpson","Low digital poverty (% of LSOAs)","Medium digital poverty (% of LSOAs)","High digital poverty (% of LSOAs)","e-Cultural Creators (% of LSOAs)","e-Professionals (% of LSOAs)","e-Veterans (% of LSOAs)","Youthful Urban Fringe (% of LSOAs)","e-Rational Utilitarians (% of LSOAs)","e-Mainstream (% of LSOAs)","Passive and Uncommitted Users (% of LSOAs)","Digital Seniors (% of LSOAs)","Settled Offline Communities (% of LSOAs)","e-Withdrawn (% of LSOAs)"
+"E18000001","North East",1657,6.775,1.913,0.815,9,33.6,57.5,1.5,1.1,6.4,1.6,11.2,9.8,32.6,10.9,5.6,19.3
+"E18000002","North West",4497,7.316,1.99,0.842,12.3,43.9,43.8,1.1,2,9.2,1.8,17.4,14.7,24.6,10,3.4,15.7
+"E18000003","Yorkshire and the Humber",3317,7.629,2.032,0.849,12.3,40.8,46.8,2.1,2.1,8.1,1.6,15.6,12.9,23.3,10.7,5.3,18.2
+"E18000004","East Midlands",2774,7.787,2.053,0.852,13.7,48.1,38.2,1.7,2.1,9.9,3.4,17.7,14.4,24,12.7,5.2,9
+"E18000005","West Midlands",3487,7.145,1.966,0.836,11.3,44,44.7,0.9,1.6,8.8,2.7,17.3,15.2,26.7,8.8,3.1,14.9
+"E18000006","East of England",3614,7.392,2,0.848,19.5,51.4,29.1,0.4,2.7,16.4,2,21.3,17.5,17.2,10.7,7.6,4.3
+"E18000007","London",4835,6.094,1.807,0.817,36.4,39.9,23.7,0.4,18.4,17.6,23.6,1.9,13.1,20.9,1.2,0.1,2.8
+"E18000008","South East Coast",2773,7.17,1.97,0.839,24.3,52.7,23,0.4,3.7,20.2,2.2,23,18,13.4,9.6,7.3,2.3
+"E18000009","South Central",2609,6.826,1.921,0.821,33.2,49.7,17.1,1.2,5.6,26.5,3.4,23.4,17.6,12,5.3,3.1,1.9
+"E18000010","South West",3281,7.399,2.001,0.842,16.4,55.1,28.4,0.9,4.9,10.7,1.6,27.2,12.1,14.7,14.2,11.2,2.5
+"E92000001","England",32844,8.263,2.112,0.865,19.6,46,34.4,1,5.1,13.4,5.4,17,14.6,20.8,9,4.9,8.8

@@ -23,6 +23,7 @@ CIPHA was built at pace in 2020 as the Liverpool City Region’s data science re
 | `papers/2025-tier3-hospitalisations/` | Zhang et al., *BMJ Open* 2025: December 2020 tiers and hospitalisations, synthetic control | Civic Data Cooperative, MIT |
 | `methods/lft-sensitivity-recalibration/` | Petersen et al., *Clin Epidemiol* 2021: recalibrating PCR-relative to absolute lateral flow test sensitivity (R and Python, tested against the paper) | This repository |
 | `data/savi/` | Daras et al., *JECH* 2021: Small Area Vulnerability Index, pointers to the open data | PLDR, OGL v3 |
+| `DigitalPovertyMetrics/` | Digital poverty metrics for small areas: Internet User Classification 2018 by LSOA in England, banded into low, medium and high digital poverty, tested against IMD 2019 and mapped by former SHA region (R) | This repository |
 | `docs/publications.md` | Every COVID-19 publication from this group, with the status of its code | |
 | `docs/related-repositories.md` | Code held by other groups and consortia that these papers depend on, to link rather than copy | |
 | `docs/paper-folder-template.md` | How to add the code for another paper | |

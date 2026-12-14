@@ -1,0 +1,41 @@
+IUC 2018 digital poverty band by tertile of IMD 2019 rank
+England, 32,844 LSOAs (2011 boundaries)
+
+Observed counts
+                      Digital poverty band
+IMD 2019 tertile         Low Medium  High   Sum
+  Most deprived third    393   2031  8524 10948
+  Middle third          1869   6813  2266 10948
+  Least deprived third  4166   6266   516 10948
+  Sum                   6428  15110 11306 32844
+
+Row percentages: band mix within each IMD tertile
+                      Digital poverty band
+IMD 2019 tertile        Low Medium High
+  Most deprived third   3.6   18.6 77.9
+  Middle third         17.1   62.2 20.7
+  Least deprived third 38.1   57.2  4.7
+
+Expected counts under independence
+                      Digital poverty band
+IMD 2019 tertile          Low Medium   High
+  Most deprived third  2142.7 5036.7 3768.7
+  Middle third         2142.7 5036.7 3768.7
+  Least deprived third 2142.7 5036.7 3768.7
+
+Pearson chi-square = 15501.3, df = 4, p < 2.2e-16
+Cramer's V = 0.486
+
+Adjusted (standardised) residuals
+                      Digital poverty band
+IMD 2019 tertile         Low Medium  High
+  Most deprived third  -51.6  -70.6 117.2
+  Middle third          -8.1   41.7 -37.0
+  Least deprived third  59.7   28.9 -80.1
+
+Sensitivity to band placement: the same test with one IUC group moved
+  Youthful Urban Fringe moved to the low band:    chi-square = 14882.0, Cramer's V = 0.476
+  Youthful Urban Fringe moved to the high band:   chi-square = 17307.4, Cramer's V = 0.513
+  e-Rational Utilitarians moved to the low band:  chi-square = 18485.6, Cramer's V = 0.530
+  e-Rational Utilitarians moved to the high band: chi-square = 7584.5, Cramer's V = 0.340
+  Digital Seniors moved to the high band:         chi-square = 10999.3, Cramer's V = 0.409
