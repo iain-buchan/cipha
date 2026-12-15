@@ -2,15 +2,19 @@
 # Internet User Classification (IUC) 2018 by LSOA in England:
 #   1. bar chart of the number of LSOAs in each of the ten IUC groups, in three
 #      bands of digital poverty           -> outputs/iuc_groups_england.svg
-#   2. 3 x 3 Pearson chi-square test of digital poverty band against tertile
-#      of IMD 2019 rank                   -> outputs/iuc_band_by_imd_tertile.txt
+#   2. Pearson chi-square tests of digital poverty band against thirds (3 x 3)
+#      and fifths (5 x 3) of IMD 2019 rank
+#                                         -> outputs/iuc_band_by_imd_tertile.txt
+#                                            outputs/iuc_band_by_imd_quintile.txt
 #
 # Run: Rscript iuc_by_imd.R   (inputs are fetched into data/ on first run)
 
 library(ggplot2)   # saving .svg with ggsave() also needs the svglite package
 
 # Work in this script's folder, so Rscript path/to/iuc_by_imd.R runs from anywhere.
-script_dir <- dirname(sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)))
+# Rscript passes a space in the path as "~+~".
+script_dir <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
+script_dir <- dirname(gsub("~+~", " ", script_dir, fixed = TRUE))
 if (length(script_dir)) setwd(script_dir)
 source("iuc_data.R")
 dir.create("outputs", showWarnings = FALSE)
@@ -77,35 +81,23 @@ chart <- ggplot(counts, aes(n, group, fill = band)) +
 
 ggsave("outputs/iuc_groups_england.svg", chart, width = 8, height = 5.8)
 
-# ---- 2. Digital poverty band by tertile of IMD 2019 rank --------------------
-
-# English Indices of Deprivation 2019, File 7 (all scores, ranks and deciles).
-imd_url <- paste0(
-  "https://assets.publishing.service.gov.uk/media/5dc407b440f0b6379a7acc8d/",
-  "File_7_-_All_IoD2019_Scores__Ranks__Deciles_and_Population_Denominators_3.csv"
-)
-imd_file <- file.path(data_dir, basename(imd_url))
-if (!file.exists(imd_file)) {
-  options(timeout = max(300, getOption("timeout")))
-  download.file(imd_url, imd_file, mode = "wb")
-}
-imd <- read.csv(imd_file, check.names = FALSE)
-imd <- data.frame(
-  lsoa     = imd[["LSOA code (2011)"]],
-  imd_rank = imd[["Index of Multiple Deprivation (IMD) Rank (where 1 is most deprived)"]]
-)
+# ---- 2. Digital poverty band by thirds and fifths of IMD 2019 rank ----------
 
 # Both files use 2011 LSOAs, so the join is one-to-one.
-d <- merge(eng, imd, by = "lsoa")
-stopifnot(nrow(d) == nrow(eng), nrow(d) == nrow(imd))
+d <- merge(eng, read_imd(), by = "lsoa")
+stopifnot(nrow(d) == nrow(eng))
 
+# No thirds are published, so the rank is cut at its tertiles. Fifths are pairs
+# of the published deciles, the usual IMD quintiles.
 d$imd_tertile <- cut(
   d$imd_rank, quantile(d$imd_rank, 0:3 / 3), include.lowest = TRUE,
   labels = c("Most deprived third", "Middle third", "Least deprived third")
 )
+d$imd_quintile <- factor(
+  ceiling(d$imd_decile / 2),
+  labels = c("Most deprived fifth", "Second fifth", "Middle fifth", "Fourth fifth", "Least deprived fifth")
+)
 
-tab  <- table("IMD 2019 tertile" = d$imd_tertile, "Digital poverty band" = d$band)
-test <- chisq.test(tab)   # Pearson; no continuity correction beyond 2 x 2
 cramers_v <- function(tab, test) sqrt(unname(test$statistic) / (sum(tab) * (min(dim(tab)) - 1)))
 
 # How far does the result depend on the band placements most open to argument?
@@ -116,38 +108,50 @@ moves <- list(
   "e-Rational Utilitarians moved to the high band" = c("e-Rational Utilitarians" = "High"),
   "Digital Seniors moved to the high band"         = c("Digital Seniors" = "High")
 )
-sensitivity <- sapply(moves, function(move) {
-  bands    <- replace(iuc_bands, names(move), move)
-  alt      <- table(d$imd_tertile, factor(bands[as.character(d$group)], levels = band_levels))
-  alt_test <- chisq.test(alt)
-  sprintf("chi-square = %.1f, Cramer's V = %.3f", alt_test$statistic, cramers_v(alt, alt_test))
-})
 
-results <- c(
-  "IUC 2018 digital poverty band by tertile of IMD 2019 rank",
-  sprintf("England, %s LSOAs (2011 boundaries)", format(sum(tab), big.mark = ",")),
-  "",
-  "Observed counts",
-  capture.output(print(addmargins(tab))),
-  "",
-  "Row percentages: band mix within each IMD tertile",
-  capture.output(print(round(100 * prop.table(tab, 1), 1))),
-  "",
-  "Expected counts under independence",
-  capture.output(print(round(test$expected, 1))),
-  "",
-  sprintf(
-    "Pearson chi-square = %.1f, df = %d, p %s",
-    test$statistic, test$parameter,
-    if (test$p.value < 2.2e-16) "< 2.2e-16" else sprintf("= %.3g", test$p.value)
-  ),
-  sprintf("Cramer's V = %.3f", cramers_v(tab, test)),
-  "",
-  "Adjusted (standardised) residuals",
-  capture.output(print(round(test$stdres, 1))),
-  "",
-  "Sensitivity to band placement: the same test with one IUC group moved",
-  paste0("  ", format(paste0(names(sensitivity), ":")), " ", sensitivity)
-)
-writeLines(results, "outputs/iuc_band_by_imd_tertile.txt")
-writeLines(results)
+# Pearson chi-square test of digital poverty band against a grouping of LSOAs
+# by IMD rank, written to outputs/iuc_band_by_imd_<unit>.txt
+band_by_imd <- function(imd_group, unit) {
+  tab  <- table(imd_group, d$band, dnn = c(paste("IMD 2019", unit), "Digital poverty band"))
+  test <- chisq.test(tab)   # Pearson; no continuity correction beyond 2 x 2
+
+  sensitivity <- sapply(moves, function(move) {
+    bands    <- replace(iuc_bands, names(move), move)
+    alt      <- table(imd_group, factor(bands[as.character(d$group)], levels = band_levels))
+    alt_test <- chisq.test(alt)
+    sprintf("chi-square = %.1f, Cramer's V = %.3f", alt_test$statistic, cramers_v(alt, alt_test))
+  })
+
+  results <- c(
+    sprintf("IUC 2018 digital poverty band by %s of IMD 2019 rank", unit),
+    sprintf("England, %s LSOAs (2011 boundaries)", format(sum(tab), big.mark = ",")),
+    "",
+    "Observed counts",
+    capture.output(print(addmargins(tab))),
+    "",
+    sprintf("Row percentages: band mix within each IMD %s", unit),
+    capture.output(print(round(100 * prop.table(tab, 1), 1))),
+    "",
+    "Expected counts under independence",
+    capture.output(print(round(test$expected, 1))),
+    "",
+    sprintf(
+      "Pearson chi-square = %.1f, df = %d, p %s",
+      test$statistic, test$parameter,
+      if (test$p.value < 2.2e-16) "< 2.2e-16" else sprintf("= %.3g", test$p.value)
+    ),
+    sprintf("Cramer's V = %.3f", cramers_v(tab, test)),
+    "",
+    "Adjusted (standardised) residuals",
+    capture.output(print(round(test$stdres, 1))),
+    "",
+    "Sensitivity to band placement: the same test with one IUC group moved",
+    paste0("  ", format(paste0(names(sensitivity), ":")), " ", sensitivity)
+  )
+  writeLines(results, sprintf("outputs/iuc_band_by_imd_%s.txt", unit))
+  writeLines(results)
+}
+
+band_by_imd(d$imd_tertile, "tertile")
+cat("\n")
+band_by_imd(d$imd_quintile, "quintile")

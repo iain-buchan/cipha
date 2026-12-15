@@ -1,6 +1,7 @@
-# Shared by the scripts in this folder: locate (or fetch) the Internet User
-# Classification (IUC) 2018 and return England's LSOAs with their IUC group
-# and digital poverty band. Sources and licences are in README.md, "Data".
+# Shared by the scripts in this folder: read (fetching on first run) the
+# Internet User Classification (IUC) 2018 and the English Indices of Deprivation
+# 2019 for England's LSOAs, and measure the diversity of IUC groups within
+# larger areas. Sources and licences are in README.md, "Data".
 
 data_dir <- "data"
 
@@ -85,4 +86,60 @@ read_iuc_england <- function() {
   eng$band  <- factor(unname(iuc_bands[as.character(eng$group)]), levels = band_levels)
   rownames(eng) <- NULL
   eng
+}
+
+# English Indices of Deprivation 2019, File 7: scores, ranks, deciles and
+# population denominators for every 2011 LSOA, with its 2019 local authority
+# district (LAD).
+imd_url <- paste0(
+  "https://assets.publishing.service.gov.uk/media/5dc407b440f0b6379a7acc8d/",
+  "File_7_-_All_IoD2019_Scores__Ranks__Deciles_and_Population_Denominators_3.csv"
+)
+
+read_imd <- function() {
+  dir.create(data_dir, showWarnings = FALSE)
+  imd_file <- file.path(data_dir, basename(imd_url))
+  if (!file.exists(imd_file)) {
+    options(timeout = max(300, getOption("timeout")))
+    download.file(imd_url, imd_file, mode = "wb")
+  }
+  imd <- read.csv(imd_file, check.names = FALSE)
+  imd <- data.frame(
+    lsoa       = imd[["LSOA code (2011)"]],
+    lad_code   = imd[["Local Authority District code (2019)"]],
+    lad        = imd[["Local Authority District name (2019)"]],
+    imd_score  = imd[["Index of Multiple Deprivation (IMD) Score"]],
+    imd_rank   = imd[["Index of Multiple Deprivation (IMD) Rank (where 1 is most deprived)"]],
+    imd_decile = imd[["Index of Multiple Deprivation (IMD) Decile (where 1 is most deprived 10% of LSOAs)"]],
+    population = imd[["Total population: mid 2015 (excluding prisoners)"]]
+  )
+  stopifnot(nrow(imd) == 32844L, !anyDuplicated(imd$lsoa), !anyNA(imd))
+  imd
+}
+
+# Diversity of IUC groups among the LSOAs of each area.
+diversity_of <- function(n) {   # n: areas x IUC groups, numbers of LSOAs
+  p <- n / rowSums(n)
+  shannon <- -rowSums(ifelse(p > 0, p * log(p), 0))
+  data.frame(
+    lsoas = as.integer(rowSums(n)),
+    # Hill number of order 1: from 1 (every LSOA in one group) to 10 (all ten equally common)
+    effective_groups = exp(shannon),
+    shannon          = shannon,
+    gini_simpson     = 1 - rowSums(p^2)
+  )
+}
+
+# Table for output: each area, then England as a whole (E92000001) for
+# comparison, with diversity indices, band shares and group shares.
+diversity_table <- function(n) {
+  n <- rbind(n, E92000001 = colSums(n))
+  shares <- round(100 * n / rowSums(n), 1)
+  colnames(shares) <- paste(colnames(shares), "(% of LSOAs)")
+  band_n <- t(rowsum(t(n), iuc_bands[colnames(n)]))[, band_levels]   # areas x digital poverty bands
+  band_shares <- round(100 * band_n / rowSums(band_n), 1)
+  colnames(band_shares) <- paste(band_levels, "digital poverty (% of LSOAs)")
+  indices <- diversity_of(n)
+  indices[c("effective_groups", "shannon", "gini_simpson")] <- round(indices[c("effective_groups", "shannon", "gini_simpson")], 3)
+  cbind(indices, band_shares, shares)
 }

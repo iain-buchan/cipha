@@ -1,0 +1,77 @@
+IUC 2018 digital poverty score by local authority district
+England, 317 districts (2019 boundaries), 32,844 LSOAs (2011 boundaries)
+
+Score: population-weighted mean of LSOA band values (Low 0, Medium 50, High 100)
+  England                        56.5
+  Lowest district                 9.6  Richmond upon Thames
+  Median district                56.3
+  Highest district               88.6  Sandwell
+  Standard deviation             17.4
+
+Adjusted score: England's score plus the district's difference from the score
+expected from the IMD 2019 scores of its LSOAs (indirect standardisation on
+hundredths of the IMD ranking)
+  Lowest district                14.2  Islington
+  Median district                60.8
+  Highest district               87.6  East Devon
+  Standard deviation             12.3
+
+Correlation with the district IMD average score (Pearson, 317 districts)
+  Score                          0.708
+  Adjusted score                -0.040
+  Score with adjusted score      0.667
+
+Sensitivity: correlation of the district differences from expected with
+  the same on deciles rather than hundredths of the IMD ranking        0.999
+  residuals of a straight line of district score on IMD average score  0.985
+    (that line: score = 25.3 + 1.55 x IMD average score, R-squared 0.50)
+Correlation of the score with the unweighted mean of LSOA values      0.998
+Correlation of the score with the % of population in the high band    0.912
+
+Highest scores
+  Sandwell                              88.6
+  Great Yarmouth                        88.2
+  Barking and Dagenham                  87.5
+  Blackpool                             87.0
+  Tendring                              86.4
+  North Norfolk                         86.2
+  Walsall                               84.4
+  Stoke-on-Trent                        84.0
+  Bolsover                              83.7
+  East Lindsey                          83.6
+
+Lowest scores
+  Richmond upon Thames                   9.6
+  Wokingham                             12.5
+  Wandsworth                            13.4
+  Elmbridge                             13.4
+  St Albans                             15.0
+  Cambridge                             16.3
+  City of London                        18.5
+  Hart                                  19.0
+  Epsom and Ewell                       19.1
+  Guildford                             19.6
+
+Highest adjusted scores
+  East Devon                            87.6
+  North Norfolk                         85.5
+  Rother                                81.5
+  North East Derbyshire                 79.6
+  Arun                                  79.6
+  Ryedale                               78.2
+  South Holland                         77.2
+  Adur                                  77.0
+  Castle Point                          76.8
+  Broadland                             76.8
+
+Lowest adjusted scores
+  Islington                             14.2
+  Lambeth                               16.0
+  Hammersmith and Fulham                17.1
+  Kensington and Chelsea                19.6
+  Wandsworth                            20.9
+  Hackney                               22.3
+  Southwark                             24.9
+  Camden                                25.1
+  Cambridge                             27.6
+  Brighton and Hove                     29.1

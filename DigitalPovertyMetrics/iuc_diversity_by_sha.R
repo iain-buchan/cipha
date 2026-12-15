@@ -10,7 +10,9 @@ library(ggplot2)   # saving .svg with ggsave() also needs the svglite package
 library(sf)
 
 # Work in this script's folder, so Rscript path/to/iuc_diversity_by_sha.R runs from anywhere.
-script_dir <- dirname(sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)))
+# Rscript passes a space in the path as "~+~".
+script_dir <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
+script_dir <- dirname(gsub("~+~", " ", script_dir, fixed = TRUE))
 if (length(script_dir)) setwd(script_dir)
 source("iuc_data.R")
 dir.create("outputs", showWarnings = FALSE)
@@ -53,32 +55,11 @@ stopifnot(nrow(d) == nrow(eng))
 
 # ---- Diversity of IUC groups within each SHA ---------------------------------
 
-diversity_of <- function(n) {   # n: areas x IUC groups, numbers of LSOAs
-  p <- n / rowSums(n)
-  shannon <- -rowSums(ifelse(p > 0, p * log(p), 0))
-  data.frame(
-    lsoas = as.integer(rowSums(n)),
-    # Hill number of order 1: from 1 (every LSOA in one group) to 10 (all ten equally common)
-    effective_groups = exp(shannon),
-    shannon          = shannon,
-    gini_simpson     = 1 - rowSums(p^2)
-  )
-}
-
 n <- unclass(table(d$sha_code, d$group))   # SHAs (north to south by code) x IUC groups
 diversity <- data.frame(sha_code = rownames(n), sha = d$sha[match(rownames(n), d$sha_code)], diversity_of(n))
 
 # Table for output: the ten SHAs, then England as a whole for comparison.
-n_out <- rbind(n, E92000001 = colSums(n))
-shares <- round(100 * n_out / rowSums(n_out), 1)
-colnames(shares) <- paste(colnames(shares), "(% of LSOAs)")
-band_n <- t(rowsum(t(n_out), iuc_bands[colnames(n_out)]))[, band_levels]   # areas x digital poverty bands
-band_shares <- round(100 * band_n / rowSums(band_n), 1)
-colnames(band_shares) <- paste(band_levels, "digital poverty (% of LSOAs)")
-out <- cbind(
-  sha_code = rownames(n_out), sha = c(diversity$sha, "England"), diversity_of(n_out), band_shares, shares
-)
-out[c("effective_groups", "shannon", "gini_simpson")] <- round(out[c("effective_groups", "shannon", "gini_simpson")], 3)
+out <- cbind(sha_code = c(rownames(n), "E92000001"), sha = c(diversity$sha, "England"), diversity_table(n))
 write.csv(out, "outputs/iuc_diversity_by_sha.csv", row.names = FALSE)
 print(out[1:6], row.names = FALSE)
 

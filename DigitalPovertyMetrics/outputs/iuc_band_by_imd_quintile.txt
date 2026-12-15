@@ -1,0 +1,49 @@
+IUC 2018 digital poverty band by quintile of IMD 2019 rank
+England, 32,844 LSOAs (2011 boundaries)
+
+Observed counts
+                      Digital poverty band
+IMD 2019 quintile        Low Medium  High   Sum
+  Most deprived fifth     71    552  5945  6568
+  Second fifth           614   2538  3417  6569
+  Middle fifth          1102   4244  1223  6569
+  Fourth fifth          1713   4356   500  6569
+  Least deprived fifth  2928   3420   221  6569
+  Sum                   6428  15110 11306 32844
+
+Row percentages: band mix within each IMD quintile
+                      Digital poverty band
+IMD 2019 quintile       Low Medium High
+  Most deprived fifth   1.1    8.4 90.5
+  Second fifth          9.3   38.6 52.0
+  Middle fifth         16.8   64.6 18.6
+  Fourth fifth         26.1   66.3  7.6
+  Least deprived fifth 44.6   52.1  3.4
+
+Expected counts under independence
+                      Digital poverty band
+IMD 2019 quintile         Low Medium   High
+  Most deprived fifth  1285.4 3021.6 2260.9
+  Second fifth         1285.6 3022.1 2261.3
+  Middle fifth         1285.6 3022.1 2261.3
+  Fourth fifth         1285.6 3022.1 2261.3
+  Least deprived fifth 1285.6 3022.1 2261.3
+
+Pearson chi-square = 17279.0, df = 8, p < 2.2e-16
+Cramer's V = 0.513
+
+Adjusted (standardised) residuals
+                      Digital poverty band
+IMD 2019 quintile        Low Medium  High
+  Most deprived fifth  -42.2  -68.4 107.0
+  Second fifth         -23.4  -13.4  33.6
+  Middle fifth          -6.4   33.8 -30.1
+  Fourth fifth          14.9   36.9 -51.1
+  Least deprived fifth  57.1   11.0 -59.2
+
+Sensitivity to band placement: the same test with one IUC group moved
+  Youthful Urban Fringe moved to the low band:    chi-square = 16600.1, Cramer's V = 0.503
+  Youthful Urban Fringe moved to the high band:   chi-square = 18569.4, Cramer's V = 0.532
+  e-Rational Utilitarians moved to the low band:  chi-square = 20915.5, Cramer's V = 0.564
+  e-Rational Utilitarians moved to the high band: chi-square = 9363.4, Cramer's V = 0.378
+  Digital Seniors moved to the high band:         chi-square = 12340.8, Cramer's V = 0.433
