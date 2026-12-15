@@ -1,7 +1,8 @@
 # Shared by the scripts in this folder: read (fetching on first run) the
 # Internet User Classification (IUC) 2018 and the English Indices of Deprivation
-# 2019 for England's LSOAs, and measure the diversity of IUC groups within
-# larger areas. Sources and licences are in README.md, "Data".
+# 2019 for England's LSOAs, and measure the diversity of IUC groups and the
+# digital poverty score of larger areas. Sources and licences are in
+# README.md, "Data".
 
 data_dir <- "data"
 
@@ -142,4 +143,64 @@ diversity_table <- function(n) {
   indices <- diversity_of(n)
   indices[c("effective_groups", "shannon", "gini_simpson")] <- round(indices[c("effective_groups", "shannon", "gini_simpson")], 3)
   cbind(indices, band_shares, shares)
+}
+
+# ---- Digital poverty score ---------------------------------------------------
+
+# Each LSOA scores 0, 50 or 100 for its band. An area's score is the
+# population-weighted mean of its LSOAs, the weighting used for the published
+# district IMD average score: 0 = everyone lives in a low-band LSOA,
+# 100 = everyone lives in a high-band LSOA.
+band_value <- c(Low = 0, Medium = 50, High = 100)
+wmean <- function(x, w) sum(x * w) / sum(w)
+
+# For each LSOA of d, the population-weighted mean value of the LSOAs of d in
+# the same stratum.
+expected_within <- function(d, stratum) {
+  reference <- sapply(split(d, stratum), function(x) wmean(x$value, x$population))
+  unname(reference[as.character(stratum)])
+}
+
+# England's LSOAs with their IUC band, IMD fields, value and expected value.
+# Scores are adjusted for IMD score by indirect standardisation: an LSOA's
+# expected value is the mean value of England's LSOAs in the same hundredth of
+# the IMD ranking, that is, with much the same IMD score.
+read_lsoa_scores <- function() {
+  d <- merge(read_iuc_england(), read_imd(), by = "lsoa")
+  stopifnot(nrow(d) == 32844L)
+  d$value    <- unname(band_value[as.character(d$band)])
+  d$expected <- expected_within(d, ceiling(100 * d$imd_rank / nrow(d)))
+  d
+}
+
+# Scores of larger areas: `area` gives the area code of each LSOA of d. One row
+# per area, then England (E92000001). The expected score is the
+# population-weighted mean of the LSOAs' expected values, and the adjusted
+# score is England's score plus the difference between score and expected score.
+score_table <- function(d, area) {
+  score_of <- function(x) {
+    band_pct <- 100 * as.vector(xtabs(population ~ band, x)) / sum(x$population)
+    names(band_pct) <- paste(band_levels, "digital poverty (% of population)")
+    data.frame(
+      lsoas = nrow(x), population = sum(x$population), t(band_pct),
+      imd_score      = wmean(x$imd_score, x$population),
+      score          = wmean(x$value, x$population),
+      expected_score = wmean(x$expected, x$population),
+      check.names = FALSE
+    )
+  }
+  scores <- do.call(rbind, lapply(c(split(d, area), list(E92000001 = d)), score_of))
+  scores$difference     <- scores$score - scores$expected_score
+  scores$adjusted_score <- scores["E92000001", "score"] + scores$difference
+  scores
+}
+
+# A score table rounded for output.
+round_scores <- function(scores) {
+  pct <- grep("% of population", names(scores))
+  scores[pct] <- round(scores[pct], 1)
+  scores$imd_score <- round(scores$imd_score, 3)
+  four <- c("score", "expected_score", "difference", "adjusted_score")
+  scores[four] <- round(scores[four], 2)
+  scores
 }

@@ -23,10 +23,8 @@ if (length(script_dir)) setwd(script_dir)
 source("iuc_data.R")
 dir.create("outputs", showWarnings = FALSE)
 
-# The IMD file gives each 2011 LSOA its 2019 district, so this join also
-# assigns LSOAs to districts.
-d <- merge(read_iuc_england(), read_imd(), by = "lsoa")
-stopifnot(nrow(d) == 32844L)
+# The IMD file gives each 2011 LSOA its 2019 district.
+d <- read_lsoa_scores()
 lad_names <- tapply(d$lad, d$lad_code, function(x) x[1])   # named and ordered by district code
 stopifnot(length(lad_names) == 317L)
 
@@ -41,55 +39,18 @@ write.csv(
 
 # ---- 2. Digital poverty score, before and after adjustment for IMD score -----
 
-# Each LSOA scores 0, 50 or 100 for its band. An area's score is the
-# population-weighted mean of its LSOAs, the weighting used for the published
-# district IMD average score: 0 = everyone lives in a low-band LSOA,
-# 100 = everyone lives in a high-band LSOA.
-band_value <- c(Low = 0, Medium = 50, High = 100)
-d$value <- unname(band_value[as.character(d$band)])
-wmean <- function(x, w) sum(x * w) / sum(w)
-
-# Adjustment by indirect standardisation. An LSOA's expected value is the mean
-# value of England's LSOAs in the same hundredth of the IMD ranking, that is,
-# with much the same IMD score. A district's expected score is the
-# population-weighted mean of its LSOAs' expected values, and its adjusted
-# score is England's score plus the difference between its score and its
-# expected score.
-expected_within <- function(stratum) {
-  reference <- sapply(split(d, stratum), function(x) wmean(x$value, x$population))
-  unname(reference[as.character(stratum)])
-}
-d$expected <- expected_within(ceiling(100 * d$imd_rank / nrow(d)))
-
-score_of <- function(x) {
-  band_pct <- 100 * as.vector(xtabs(population ~ band, x)) / sum(x$population)
-  names(band_pct) <- paste(band_levels, "digital poverty (% of population)")
-  data.frame(
-    lsoas = nrow(x), population = sum(x$population), t(band_pct),
-    imd_score      = wmean(x$imd_score, x$population),
-    score          = wmean(x$value, x$population),
-    expected_score = wmean(x$expected, x$population),
-    check.names = FALSE
-  )
-}
-scores <- do.call(rbind, lapply(c(split(d, d$lad_code), list(E92000001 = d)), score_of))
-scores$difference     <- scores$score - scores$expected_score
-scores$adjusted_score <- scores["E92000001", "score"] + scores$difference
+# The score, and its adjustment by indirect standardisation, are defined in
+# iuc_data.R.
+scores <- score_table(d, d$lad_code)
 scores <- cbind(lad_code = rownames(scores), lad = c(lad_names, "England"), scores)
-
-out <- scores
-out[grep("% of population", names(out))] <- round(out[grep("% of population", names(out))], 1)
-out$imd_score <- round(out$imd_score, 3)
-out[c("score", "expected_score", "difference", "adjusted_score")] <-
-  round(out[c("score", "expected_score", "difference", "adjusted_score")], 2)
-write.csv(out, "outputs/iuc_score_by_lad.csv", row.names = FALSE)
+write.csv(round_scores(scores), "outputs/iuc_score_by_lad.csv", row.names = FALSE)
 
 england <- scores[scores$lad_code == "E92000001", ]
 lad     <- scores[scores$lad_code != "E92000001", ]
 
 # How far does the adjustment depend on how it is done?
 by_decile <- sapply(
-  split(data.frame(gap = d$value - expected_within(d$imd_decile), population = d$population), d$lad_code),
+  split(data.frame(gap = d$value - expected_within(d, d$imd_decile), population = d$population), d$lad_code),
   function(x) wmean(x$gap, x$population)
 )
 straight_line <- lm(score ~ imd_score, lad)   # districts only, on the district IMD average score

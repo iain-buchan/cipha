@@ -1,0 +1,80 @@
+Digital poverty beyond deprivation: England, 32,844 LSOAs, 317 districts, 10 former SHAs
+Digital poverty score: low band 0, medium 50, high 100; population-weighted throughout
+
+1. Variation between LSOAs (chance-corrected share of variance)
+   IMD rank, in hundredths:                          43.1% of all variation
+   District, before adjustment for IMD:              21.5% of all variation
+   Region (SHA), before adjustment for IMD:           7.2% of all variation
+   District, after adjustment for IMD:               21.2% of the variation left
+   Region (SHA), after adjustment for IMD:            6.7% of the variation left
+   Region outside London, after adjustment:           1.2% of the variation left
+
+2. District differences from the score expected from IMD
+   Standard deviation across districts: 12.3 points
+   If LSOAs of like IMD were shuffled between districts: 3.6 points (largest of 999 shuffles 4.8), p = 0.001
+   Moran's I (0 = no clustering on the map, 1 = complete), 9,999 permutations:
+     score before adjustment, 5 nearest districts           0.56  p = 0.0001 (the smallest possible)
+     difference from expected, 5 nearest districts          0.54  p = 0.0001 (the smallest possible)
+     difference from expected, touching districts           0.53  p = 0.0001 (the smallest possible)
+     difference from expected, 5 nearest, outside London    0.26  p = 0.0001 (the smallest possible)
+   Share of the district differences that lies between regions, 9,999 shuffles of districts between regions:
+     all ten regions                                        31%  (by chance 4%)  p = 0.0001 (the smallest possible)
+     nine regions outside London                            8%  (by chance 4%)  p = 0.0366
+
+   Columns below: correlation of district differences with the main analysis; their standard deviation; Moran's I;
+   London's difference from expected; range over the other nine regions; the highest region; five northern regions
+   minus the four southern regions outside London. Points of score, except r and Moran's I.
+
+3. Other placements of the IUC groups
+                                                      r      SD   Moran   London   other regions         highest   N - S
+   Main analysis                                   1.00    12.3    0.54    -15.1     -3.3 to 7.4      North East     2.2
+   Youthful Urban Fringe to low                    0.97    14.9    0.61    -23.4     -3.1 to 9.7      North East     2.6
+   Youthful Urban Fringe to high                   0.95    10.6    0.41     -6.9     -3.6 to 5.3   East Midlands     1.8
+   e-Rational Utilitarians to low                  0.82    10.6    0.41     -9.4     -2.6 to 7.9      North East     2.4
+   e-Rational Utilitarians to high                 0.93    17.0    0.51    -20.9     -4.1 to 7.9      South West     2.0
+   Digital Seniors to high                         0.97    15.0    0.55    -19.0     -5.3 to 9.3      North East     3.2
+   High band only (share of residents, %)          0.86    10.8    0.43    -11.9     -2.5 to 9.4      North East     1.5
+   Not in the low band (share of residents, %)     0.94    16.1    0.50    -18.3     -4.7 to 7.0   East Midlands     2.8
+
+4. Other adjustments (regression of LSOA values on smooth terms, population-weighted)
+                                                      r      SD   Moran   London   other regions         highest   N - S
+   IMD rank                                        1.00    12.3    0.54    -15.2     -3.4 to 7.4      North East     2.2
+   Education, skills and training domain only      0.67     8.9    0.40     -1.0     -8.1 to 9.5      North East     7.1
+   Seven IMD domains, separately                   0.70     6.6    0.27     -1.5     -2.6 to 3.2      North East     2.0
+   IMD rank and rurality                           0.92    10.6    0.39     -8.0     -6.2 to 6.8      North East     4.8
+   IMD rank and share aged 60+                     0.66     7.5    0.43     -2.5     -3.0 to 4.5   East Midlands     1.2
+   IMD rank, rurality and share aged 60+           0.65     7.5    0.38     -1.4     -2.8 to 3.6   East Midlands     1.3
+   Seven domains, rurality and share aged 60+      0.34     5.1    0.24      0.9     -2.6 to 2.2      North East     2.2
+
+   Share of LSOA variation explained; then the share of the rest that lies between districts and between
+   regions, each followed in brackets by the same as a share of all LSOA variation:
+   IMD rank                                     R2 43.1%   districts 21.2% (12.0%)   regions  6.7% (3.8%)
+   Education, skills and training domain only   R2 52.1%   districts 11.3% ( 5.4%)   regions  2.8% (1.3%)
+   Seven IMD domains, separately                R2 62.3%   districts  6.9% ( 2.6%)   regions  0.5% (0.2%)
+   IMD rank and rurality                        R2 46.2%   districts 17.2% ( 9.2%)   regions  2.9% (1.6%)
+   IMD rank and share aged 60+                  R2 63.4%   districts 10.9% ( 4.0%)   regions  1.3% (0.5%)
+   IMD rank, rurality and share aged 60+        R2 64.5%   districts 11.1% ( 4.0%)   regions  1.0% (0.4%)
+   Seven domains, rurality and share aged 60+   R2 74.3%   districts  5.7% ( 1.5%)   regions  0.5% (0.1%)
+
+   Difference from expected by rurality (IMD hundredths, main analysis):
+   Rural town and fringe                                2937 LSOAs   12.4
+   Rural town and fringe in a sparse setting             119 LSOAs   28.0
+   Rural village and dispersed                          2361 LSOAs    1.4
+   Rural village and dispersed in a sparse setting       181 LSOAs    5.2
+   Urban city and town                                 14456 LSOAs    2.4
+   Urban city and town in a sparse setting                59 LSOAs   24.4
+   Urban major conurbation                             11523 LSOAs   -7.0
+   Urban minor conurbation                              1208 LSOAs    2.4
+
+   Region (SHA): difference from expected under each adjustment
+                                   main       IMD      educ   domains    +rural      +age     +both  dom+both
+   North East                       7.4       7.4       9.5       3.2       6.8       1.5       1.2       2.2
+   East Midlands                    6.4       6.4      -1.3      -1.5       2.5       4.5       3.6       0.5
+   Yorkshire and the Humber         4.2       4.2       2.6       2.2       3.5       2.2       1.7       1.6
+   West Midlands                    4.2       4.3       3.4       2.5       5.2       1.8       2.1       0.5
+   East of England                  4.1       4.1      -4.1      -0.3       1.3       2.8       2.6      -0.7
+   South West                       3.8       3.8       0.2      -0.1      -0.1      -2.4      -2.4      -2.1
+   South East Coast                 0.5       0.5      -3.9      -0.8      -1.0      -1.8      -2.1      -2.6
+   North West                       0.2       0.2       4.7       0.3       2.1      -3.0      -2.8       0.2
+   South Central                   -3.3      -3.4      -8.1      -2.6      -6.2       0.0      -0.5      -0.2
+   London                         -15.1     -15.2      -1.0      -1.5      -8.0      -2.5      -1.4       0.9

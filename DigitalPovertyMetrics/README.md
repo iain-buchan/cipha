@@ -1,6 +1,6 @@
 # Digital poverty metrics for small areas
 
-**What it does.** Describes digital poverty across the 32,844 Lower-layer Super Output Areas (LSOAs, 2011 boundaries) of England using the Internet User Classification (IUC) 2018, a geodemographic classification of how the residents of each small area use the Internet. The ten IUC groups are collapsed into three bands of low, medium and high digital poverty; the bands are tested against thirds and fifths of the Index of Multiple Deprivation (IMD) 2019 with Pearson chi-square tests; the diversity of IUC groups among each area’s LSOAs is mapped for England’s ten former Strategic Health Authorities (SHAs) and its 317 local authority districts; and a digital poverty score for each district is mapped before and after adjustment for IMD score.
+**What it does.** Describes digital poverty across the 32,844 Lower-layer Super Output Areas (LSOAs, 2011 boundaries) of England using the Internet User Classification (IUC) 2018, a geodemographic classification of how the residents of each small area use the Internet. The ten IUC groups are collapsed into three bands of low, medium and high digital poverty; the bands are tested against thirds and fifths of the Index of Multiple Deprivation (IMD) 2019 with Pearson chi-square tests; the diversity of IUC groups among each area’s LSOAs is mapped for England’s ten former Strategic Health Authorities (SHAs) and its 317 local authority districts; a digital poverty score is mapped for both before and after adjustment for IMD score; and the pattern left after adjustment is tested.
 
 **Source.** Written for this repository in December 2026 by Iain Buchan; covered by the repository’s MIT licence. Nothing is imported from another repository. The input data are open and are fetched by the scripts on first run rather than held here (see Data).
 
@@ -8,20 +8,22 @@
 
 | Script | Purpose |
 |---|---|
-| `iuc_data.R` | Shared helper, sourced by the other three. Defines the digital poverty bands and reads the IUC 2018 table and the IMD 2019 file (fetching each on first run), returning England’s LSOAs with their IUC group and band, and with their IMD score, rank, decile, population and district. Also holds the diversity indices and `arcgis_rows()`, which pages through an ArcGIS REST table. |
+| `iuc_data.R` | Shared helper, sourced by the other four. Defines the digital poverty bands and reads the IUC 2018 table and the IMD 2019 file (fetching each on first run), returning England’s LSOAs with their IUC group and band, and with their IMD score, rank, decile, population and district. Also holds the diversity indices, the digital poverty score with its adjustment for IMD score, and `arcgis_rows()`, which pages through an ArcGIS REST table. |
 | `iuc_by_imd.R` | Bar chart of the number of LSOAs in each IUC group, by band (`outputs/iuc_groups_england.svg`), and chi-square tests of band against thirds (3 × 3) and fifths (5 × 3) of IMD 2019 rank, each with Cramér’s V, adjusted residuals and a sensitivity check on band placement (`outputs/iuc_band_by_imd_tertile.txt`, `outputs/iuc_band_by_imd_quintile.txt`). |
-| `iuc_diversity_by_sha.R` | Builds the LSOA to SHA lookup, computes the diversity of IUC groups among each SHA’s LSOAs (`outputs/iuc_diversity_by_sha.csv`) and maps it (`outputs/iuc_diversity_by_sha.svg`). |
+| `iuc_by_sha.R` | For the ten former SHAs, after building the LSOA to SHA lookup: the diversity of IUC groups among each SHA’s LSOAs (`outputs/iuc_diversity_by_sha.csv`, mapped in `outputs/iuc_diversity_by_sha.svg`), and a digital poverty score before and after adjustment for IMD score (`outputs/iuc_score_by_sha.csv`, mapped in `outputs/iuc_score_by_sha.svg` and `outputs/iuc_score_by_sha_imd_adjusted.svg`). |
 | `iuc_by_lad.R` | For the 317 local authority districts: the diversity of IUC groups among each district’s LSOAs (`outputs/iuc_diversity_by_lad.csv`, mapped in `outputs/iuc_diversity_by_lad.svg`), and a digital poverty score before and after adjustment for IMD score (`outputs/iuc_score_by_lad.csv`, summarised in `outputs/iuc_score_by_lad_summary.txt`, mapped in `outputs/iuc_score_by_lad.svg` and `outputs/iuc_score_by_lad_imd_adjusted.svg`). |
+| `iuc_beyond_imd.R` | Tests whether the score has a geographical pattern beyond IMD: variance between districts and regions, clustering on the map (Moran’s I), other placements of the IUC groups, and adjustment for the seven IMD domains, rurality and age (`outputs/iuc_beyond_imd.txt`). Run it after the other three. |
 
-The three analysis scripts do not depend on each other and can be run in any order, from any directory:
+The scripts can be run from any directory. The first three do not depend on each other; the last uses the boundaries and lookup that `iuc_by_lad.R` and `iuc_by_sha.R` fetch:
 
 ```
 Rscript DigitalPovertyMetrics/iuc_by_imd.R
-Rscript DigitalPovertyMetrics/iuc_diversity_by_sha.R
+Rscript DigitalPovertyMetrics/iuc_by_sha.R
 Rscript DigitalPovertyMetrics/iuc_by_lad.R
+Rscript DigitalPovertyMetrics/iuc_beyond_imd.R
 ```
 
-Each sets its working directory to this folder, sources `iuc_data.R`, downloads what it needs into `data/` and writes to `outputs/`. The first run of `iuc_diversity_by_sha.R` takes two to three minutes while it pages through two ONS lookups of England’s 171,372 output areas; later runs use the cached files.
+Each sets its working directory to this folder, sources `iuc_data.R`, downloads what it needs into `data/` and writes to `outputs/`. The first run of `iuc_by_sha.R` takes two to three minutes while it pages through two ONS lookups of England’s 171,372 output areas; later runs use the cached files.
 
 ## Digital poverty bands
 
@@ -126,6 +128,30 @@ Every region has a narrower mix than England as a whole (8.3). The East Midlands
 
 The regions are the ten SHAs of 2006 to 2013. They match the ten regions of Kontopantelis et al. (2018), whose north and south are the two sets of five above; that paper’s South East is the South East Coast SHA.
 
+### Digital poverty score by region
+
+![Map of the digital poverty score of each of England’s ten former Strategic Health Authorities](outputs/iuc_score_by_sha.svg)
+
+![Map of the digital poverty score of each of England’s ten former Strategic Health Authorities after adjustment for IMD 2019 score](outputs/iuc_score_by_sha_imd_adjusted.svg)
+
+The score and its adjustment for IMD score are those defined for districts below, applied to the ten former SHAs. The two maps share one colour scale. `outputs/iuc_score_by_sha.csv` also gives the share of residents in each band.
+
+| Region (former SHA) | IMD score | Score | Expected from IMD | Difference | Adjusted score |
+|---|---:|---:|---:|---:|---:|
+| North East | 28.0 | 73.1 | 65.7 | +7.4 | 63.9 |
+| North West | 28.1 | 65.1 | 64.9 | +0.2 | 56.8 |
+| Yorkshire and the Humber | 26.0 | 66.4 | 62.2 | +4.2 | 60.8 |
+| East Midlands | 20.4 | 61.1 | 54.7 | +6.4 | 62.9 |
+| West Midlands | 25.3 | 66.6 | 62.4 | +4.2 | 60.7 |
+| East of England | 17.4 | 53.9 | 49.8 | +4.1 | 60.6 |
+| London | 21.8 | 44.0 | 59.1 | −15.1 | 41.4 |
+| South East Coast | 16.6 | 48.6 | 48.1 | +0.5 | 57.0 |
+| South Central | 14.4 | 41.0 | 44.4 | −3.3 | 53.2 |
+| South West | 18.2 | 55.0 | 51.2 | +3.8 | 60.3 |
+| England | 21.7 | 56.5 | 56.5 | 0.0 | 56.5 |
+
+After adjustment London stands apart, 15.1 points below the score expected from its deprivation, and South Central is the only other region below expectation. The North East and the East Midlands are furthest above it. The north–south gap mostly goes with deprivation once London is set aside: the five northern regions together score 15.5 points above the four southern regions outside London before adjustment and 2.2 points above them after it (17.4 and 7.2 points with London included in the south). The North West, which has the highest IMD score of the ten, scores almost exactly as expected, and the East of England and the South West have adjusted scores close to those of Yorkshire and the Humber and the West Midlands.
+
 ### Diversity of IUC groups by district
 
 ![Map of the effective number of IUC 2018 groups among the LSOAs of each of England’s 317 local authority districts](outputs/iuc_diversity_by_lad.svg)
@@ -157,17 +183,35 @@ The districts furthest above expectation are mostly rural or coastal ones of ave
 
 The adjustment depends little on how it is done. Standardising on deciles of the IMD ranking instead of hundredths gives differences from expectation that correlate 0.999 with those used here, and the residuals of a straight line of district score on district IMD average score (which explains half the variance between districts) correlate 0.985. The score itself correlates 0.998 with the unweighted mean of LSOA values and 0.91 with the share of residents in the high band. `outputs/iuc_score_by_lad_summary.txt` holds these figures and the ten highest and lowest districts before and after adjustment.
 
+### Is there a geographical pattern beyond deprivation?
+
+Beyond the overall IMD there is, and it is strong between districts. IMD rank accounts for 43% of the variation between LSOAs, and differences between districts for a further 12%. Districts differ from their expected score by 12.3 points (standard deviation), against 3.6 points if LSOAs of like IMD were shuffled between districts, and neighbouring districts differ in the same direction (Moran’s I 0.54; 0.26 outside London; both p = 0.0001). Between regions the pattern is mainly London against the rest: outside London, region accounts for 8% of the differences between districts, against 4% expected by chance (p = 0.04).
+
+It is not good evidence of something separate from deprivation and demography, because most of it goes when the seven IMD domains are entered separately or the share of residents aged 60 and over is added:
+
+| Adjusted for | Variation between LSOAs explained | Left between districts (% of all variation) | Left between regions (% of all variation) | Moran’s I of district differences | London, points from expected |
+|---|---:|---:|---:|---:|---:|
+| Overall IMD rank | 43.1% | 12.0% | 3.8% | 0.54 | −15.2 |
+| IMD rank and rurality | 46.2% | 9.2% | 1.6% | 0.39 | −8.0 |
+| IMD rank and share aged 60+ | 63.4% | 4.0% | 0.5% | 0.43 | −2.5 |
+| Education, skills and training domain only | 52.1% | 5.4% | 1.3% | 0.40 | −1.0 |
+| Seven IMD domains separately | 62.3% | 2.6% | 0.2% | 0.27 | −1.5 |
+| Seven domains, rurality and share aged 60+ | 74.3% | 1.5% | 0.1% | 0.24 | +0.9 |
+
+These adjustments are regressions on smooth terms, so the first row differs slightly from the standardised scores above. The pattern does not depend on the bands: moving each of the three arguable groups leaves London 6.9 to 23.4 points below expectation and Moran’s I at 0.41 or more. `outputs/iuc_beyond_imd.txt` has the full results.
+
 ## Data
 
 All inputs are open data. The scripts fetch them on first run into `data/`, which is git-ignored (see the root `.gitignore`), in keeping with this repository’s practice of pointing to open data rather than copying it.
 
 | Input | Used by | Source | Licence |
 |---|---|---|---|
-| Internet User Classification 2018, LSOA level | all three | Alexiou A, Singleton A (2018), Consumer Data Research Centre (now the Geographic Data Service): https://data.geods.ac.uk/dataset/internet-user-classification | Open Government Licence v3 |
-| English indices of deprivation 2019, File 7 (all ranks, deciles and scores, population denominators, and the 2019 district of each LSOA) | `iuc_by_imd.R`, `iuc_by_lad.R` | Ministry of Housing, Communities and Local Government: https://www.gov.uk/government/statistics/english-indices-of-deprivation-2019 | Open Government Licence v3 |
-| Output area lookups, December 2011: output area to primary care organisation to SHA, and output area to LSOA | `iuc_diversity_by_sha.R` | ONS Open Geography Portal: https://geoportal.statistics.gov.uk (services `OA11_PCO11_SHA11_EW_LU` and `OA11_LSOA11_MSOA11_LAD11_EW_LUv2`) | Open Government Licence v3 |
-| SHA boundaries, December 2005, generalised (service `SHA_DEC_2005_EN_BGC`) | `iuc_diversity_by_sha.R` | ONS Open Geography Portal | Open Government Licence v3 |
+| Internet User Classification 2018, LSOA level | all | Alexiou A, Singleton A (2018), Consumer Data Research Centre (now the Geographic Data Service): https://data.geods.ac.uk/dataset/internet-user-classification | Open Government Licence v3 |
+| English indices of deprivation 2019, File 7 (all ranks, deciles and scores, population denominators, and the 2019 district of each LSOA) | all | Ministry of Housing, Communities and Local Government: https://www.gov.uk/government/statistics/english-indices-of-deprivation-2019 | Open Government Licence v3 |
+| Output area lookups, December 2011: output area to primary care organisation to SHA, and output area to LSOA | `iuc_by_sha.R` | ONS Open Geography Portal: https://geoportal.statistics.gov.uk (services `OA11_PCO11_SHA11_EW_LU` and `OA11_LSOA11_MSOA11_LAD11_EW_LUv2`) | Open Government Licence v3 |
+| SHA boundaries, December 2005, generalised (service `SHA_DEC_2005_EN_BGC`) | `iuc_by_sha.R` | ONS Open Geography Portal | Open Government Licence v3 |
 | Local authority district boundaries, December 2019, ultra generalised (service `Local_Authority_Districts_December_2019_UGCB_UK_2022`) | `iuc_by_lad.R` | ONS Open Geography Portal | Open Government Licence v3 |
+| Rural-Urban Classification 2011 of LSOAs (layer `RUC11_LSOA11_EW`) | `iuc_beyond_imd.R` | ONS Open Geography Portal | Open Government Licence v3 |
 
 **The IUC file.** The official download needs a free sign-in at the address above. Save it as `data/iuc2018.csv` and the scripts use it in preference. Without it they read the same table from a public copy on ArcGIS Online (item `3a88d79b810646c0928c9f5d980ec8f6`, published by a third party in May 2022, not by the classification’s authors) and cache it as `data/iuc2018_arcgis_public_copy.csv`. On 14 December 2026 that copy held 41,729 areas (32,844 in England, 1,909 in Wales, 6,976 in Scotland); it matched a second, separately published public copy in every area, and matched three local extracts published separately (Manchester, Hounslow and County Durham) in all 748 of their LSOAs. It has not been compared with the official file. `read_iuc_england()` stops if the table it reads does not hold each of England’s 32,844 LSOAs exactly once with a known group.
 
@@ -188,7 +232,7 @@ All inputs are open data. The scripts fetch them on first run into `data/`, whic
 - **Not independent evidence.** The IUC and the IMD are both built from area-level data on people and places and may share ingredients, so part of the association may be structural. Neighbouring LSOAs also resemble each other, which the chi-square test’s assumption of independent observations ignores; read the effect size, not the p-value.
 - **Diversity is not poverty.** The effective number of groups measures how mixed an area’s LSOAs are, counting each LSOA once whatever its population. London and the North East are both narrow, for opposite reasons. The band shares beside it say which way an area leans.
 - **The score is a construct.** It is not part of the IUC. It inherits every judgement in the bands and adds another, that the medium band sits halfway between low and high. It summarises neighbourhood types, and is not a measured rate of digital exclusion.
-- **Adjusted is not explained.** The adjusted score removes the part of a district’s score that goes with the deprivation of its LSOAs. It does not say why the remainder differs, and because the IUC and the IMD may share ingredients, some of what is removed may be structural.
+- **Adjusted is not explained.** The adjusted score removes the part of an area’s score that goes with the deprivation of its LSOAs. It does not say why the remainder differs, and because the IUC and the IMD may share ingredients, some of what is removed may be structural.
 - **Small districts.** Scores and diversity rest on few LSOAs in the smallest districts (one in the Isles of Scilly, six in the City of London, 23 in Rutland), and are correspondingly unstable there.
 - **Vintage.** The IUC was published in 2018 from data of the preceding years, the IMD is the 2019 edition with mid-2015 populations, LSOAs are the 2011 set, districts are those of 2019 and the SHAs were abolished in 2013.
 
